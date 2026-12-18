@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수업 메모장</title>
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="i-back" viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6"/></symbol>
+<symbol id="i-more" viewBox="0 0 20 20"><path d="M4.5 10h.01M10 10h.01M15.5 10h.01" stroke-width="2.6"/></symbol>
+<symbol id="i-open" viewBox="0 0 20 20"><path d="M11.5 3.5h5v5M16.5 3.5l-6 6M8.500 4.500h-4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-gear" viewBox="0 0 20 20"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></symbol>
+<symbol id="i-list" viewBox="0 0 20 20"><path d="M8 5.500h9M8 10h9M8 14.500h9M3.800 5.500h.01M3.800 10h.01M3.800 14.500h.01" /></symbol>
+<symbol id="i-check" viewBox="0 0 20 20"><rect x="3.500" y="3.500" width="13" height="13" rx="3"/><path d="m6.800 10.200 2.300 2.300 4.200-4.800"/></symbol>
+<symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.800"/><path d="M10 6v4l2.600 1.700"/></symbol>
+<symbol id="i-hl" viewBox="0 0 20 20"><path d="m7 11.500 6.500-8 3 2.600-6.700 7.700-3.300.7zM3.500 17h13"/></symbol>
+<symbol id="i-eye" viewBox="0 0 20 20"><path d="M3 3l14 14M8.300 5.200A8 8 0 0 1 10 5c4.500 0 7 5 7 5a12 12 0 0 1-2 2.600M5.300 6.900A12 12 0 0 0 3 10s2.500 5 7 5a7 7 0 0 0 2.900-.6"/></symbol>
+<symbol id="i-x" viewBox="0 0 20 20"><path d="m5.500 5.500 9 9M14.500 5.500l-9 9"/></symbol>
+<symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+<symbol id="i-down" viewBox="0 0 12 12"><path d="m3 4.500 3 3 3-3"/></symbol>
+<symbol id="i-grip" viewBox="0 0 20 20"><path d="M7.500 5h.01M12.500 5h.01M7.500 10h.01M12.500 10h.01M7.500 15h.01M12.500 15h.01" stroke-width="2.400"/></symbol>
+<symbol id="i-dock" viewBox="0 0 20 20"><rect x="3.500" y="3.500" width="13" height="13" rx="2"/><path d="M3.500 12h13"/></symbol>
+<symbol id="i-rule" viewBox="0 0 20 20"><path d="M3 10h14"/><path d="M6 5.500h8M6 14.500h8" opacity=".35"/></symbol>
+<symbol id="i-cal" viewBox="0 0 20 20"><rect x="3.500" y="4.500" width="13" height="12" rx="2"/><path d="M3.500 8.500h13M7 2.800v3M13 2.800v3"/></symbol>
+<symbol id="i-calplus" viewBox="0 0 20 20"><path d="M16.500 9V6.500a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2H9M3.500 8.500h13M7 2.800v3M13 2.800v3M14 11.500v6M11 14.500h6"/></symbol>
+<symbol id="i-minus" viewBox="0 0 20 20"><path d="M4 10h12"/></symbol>
+</defs></svg>
+
+<header class="top">
+  <strong class="brand">수업 메모장</strong>
+  <nav role="tablist" aria-label="보기">
+    <button role="tab" data-view="notes" aria-selected="true">노트</button>
+    <button role="tab" data-view="marks" aria-selected="false">모아보기</button>
+    <button role="tab" data-view="todos" aria-selected="false">할 일<span id="todoCount" hidden></span></button>
+  </nav>
+  <span class="credit">만든이 MS.MO</span>
+  <button class="icon" id="openTab" title="전체 화면으로 열기" aria-label="전체 화면으로 열기"><svg><use href="#i-open"/></svg></button>
+  <button class="icon" id="openSettings" title="과목·설정" aria-label="과목·설정"><svg><use href="#i-gear"/></svg></button>
+</header>
+
+<div class="work" id="work">
+<main>
+  <section class="pane" aria-label="목록">
+    <div class="filters">
+      <input type="search" id="search" placeholder="노트 검색" aria-label="노트 검색" maxlength="100">
+      <select id="filter" aria-label="과목으로 거르기"></select>
+    </div>
+    <div class="markfilter" id="markFilter" hidden></div>
+    <form class="todoform" id="todoForm" hidden>
+      <input id="todoText" placeholder="할 일 입력 (예: 5장 연습문제 풀기)" aria-label="할 일" maxlength="300" required>
+      <div><select id="todoSubject" aria-label="과목"></select><input type="date" id="todoDue" aria-label="마감일"><button class="primary">추가</button></div>
+    </form>
+    <div class="list" id="list"></div>
+    <div class="newbar" id="newBar">
+      <details class="menu up" id="newMenu">
+        <summary class="primary"><svg><use href="#i-plus"/></svg><span id="newLabel">새 노트</span></summary>
+        <div class="pop" id="templates"></div>
+      </details>
+    </div>
+
+  </section>
+
+  <section class="sheet" id="sheet" aria-label="노트 편집" hidden>
+    <div class="head">
+      <button class="icon" id="back" aria-label="목록으로" title="목록으로"><svg><use href="#i-back"/></svg></button>
+      <input id="title" placeholder="제목 (예: 3주차 세포의 구조)" aria-label="제목" maxlength="200">
+      <details class="menu" id="noteMenu">
+        <summary class="icon" aria-label="노트 메뉴" title="노트 메뉴"><svg><use href="#i-more"/></svg></summary>
+        <div class="pop">
+          <button data-act="pin">맨 위에 고정</button>
+          <button data-act="copy">글자로 복사</button>
+          <button data-act="txt">텍스트 파일로 저장</button>
+          <button data-act="print">인쇄·PDF 저장</button>
+          <button data-act="delete" class="danger">노트 삭제</button>
+        </div>
+      </details>
+    </div>
+    <div class="meta">
+      <select id="noteSubject" aria-label="과목"></select>
+      <input type="date" id="noteDate" aria-label="수업 날짜" required>
+      <span class="credit">만든이 MS.MO</span>
+      <span id="status" role="status"></span>
+    </div>
+    <div class="tools" role="toolbar" aria-label="편집 도구">
+      <div class="marks" id="markTools"></div>
+      <div class="extra">
+        <div class="favs" id="favs" aria-label="자주 쓰는 이모티콘"></div>
+        <details class="menu fly" id="emojiMenu"><summary title="이모티콘 고르기" aria-label="이모티콘 고르기"><span class="e">🙂</span><svg class="s"><use href="#i-plus"/></svg></summary>
+          <div class="pop emo">
+            <div class="etabs" id="emojiTabs" role="tablist"></div>
+            <div class="egrid" id="emojiGrid"></div>
+            <button type="button" class="ghost" id="favMode" aria-pressed="false">상단에 둘 이모티콘 고르기</button>
+            <form id="favForm"><input id="favInput" placeholder="직접 넣기: Windows 키 + 마침표" aria-label="이모티콘 직접 넣기" maxlength="60"><button class="ghost">상단에 추가</button></form>
+          </div></details>
+        <button id="review" aria-pressed="false" title="가리기 복습: 형광펜 친 글자를 가리고 외우기" aria-label="가리기 복습"><svg><use href="#i-eye"/></svg><span>가리기 복습</span></button>
+      </div>
+      <div class="fmt">
+        <button data-t="h" title="소제목  ( # 후 띄어쓰기 )" aria-label="소제목">제목</button>
+        <button data-s="b" title="굵게  (Ctrl+B)" aria-label="굵게"><b>가</b></button>
+        <span class="split"><button data-s="u" title="밑줄  (Ctrl+U)" aria-label="밑줄"><u class="cap">가</u></button><details class="menu fly"><summary aria-label="밑줄 색" title="밑줄 색"><svg><use href="#i-down"/></svg></summary><div class="pop swatches" data-kind="u"></div></details></span>
+        <span class="split"><button data-s="color" title="글자색" aria-label="글자색"><span class="cap bar">가</span></button><details class="menu fly"><summary aria-label="글자색 고르기" title="글자색 고르기"><svg><use href="#i-down"/></svg></summary><div class="pop swatches" data-kind="color"></div></details></span>
+        <span class="split"><button data-s="hl" title="형광펜  (Ctrl+Shift+H)" aria-label="형광펜"><svg class="cap bar"><use href="#i-hl"/></svg></button><details class="menu fly"><summary aria-label="형광펜 색" title="형광펜 색"><svg><use href="#i-down"/></svg></summary><div class="pop swatches" data-kind="hl"></div></details></span>
+        <button data-t="b" title="목록  ( - 후 띄어쓰기 )" aria-label="목록"><svg><use href="#i-list"/></svg></button>
+        <button data-t="c" title="체크리스트  ( [] 후 띄어쓰기 )" aria-label="체크리스트"><svg><use href="#i-check"/></svg></button>
+        <span class="split"><button id="rule" title="구분선  ( --- 후 띄어쓰기 )" aria-label="구분선 넣기"><svg class="cap bar"><use href="#i-rule"/></svg></button><details class="menu fly" id="ruleMenu"><summary aria-label="구분선 모양" title="구분선 모양"><svg><use href="#i-down"/></svg></summary><div class="pop rulepop" id="rulePop"></div></details></span>
+        <button data-s="time" title="현재 시각 넣기  (Alt+T)" aria-label="현재 시각 넣기"><svg><use href="#i-clock"/></svg></button>
+      </div>
+    </div>
+    <div class="scroll" id="scroll">
+      <div class="printhead" id="printHead"></div>
+      <div class="editor" id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="노트 내용" spellcheck="false"></div>
+      <div id="sumBar" hidden><strong id="sumName">세 줄 요약</strong><button id="ai" title="AI가 필기를 읽고 세 줄로 정리합니다">AI 추천</button><button id="sumUl" title="밑줄 친 문장을 먼저 골라 세 줄로 정리합니다">밑줄 우선 정리</button></div>
+      <div id="imgBox" hidden><span></span><i class="l" title="끌어서 크기 바꾸기"></i><i class="r" title="끌어서 크기 바꾸기"></i></div>
+      <div id="dropLine" hidden></div>
+    </div>
+    <div class="dropmsg">여기에 놓으면 이미지가 들어갑니다</div>
+  </section>
+  <section class="idle" id="idle"><p>왼쪽에서 노트를 고르거나 새 노트를 만드세요.</p></section>
+</main>
+
+<section class="daily" id="daily" aria-label="일상 메모">
+  <div class="sizer" id="dailySizer" role="separator" tabindex="0" aria-label="일상 메모 크기 조절" title="끌어서 크기 조절"></div>
+  <div class="dbar" id="dailyBar" title="끌어서 위치 옮기기">
+    <svg class="hold"><use href="#i-grip"/></svg><strong>일상 메모</strong><span id="routineCount"></span>
+    <button id="leftOnly" aria-pressed="false" title="완료하지 않은 것만 보기">남은 것만</button>
+    <button class="icon" id="gcalOpen" aria-label="구글 캘린더 연동" title="구글 캘린더 연동"><svg><use href="#i-cal"/></svg></button>
+    <details class="menu fly" id="dockMenu"><summary class="icon" aria-label="위치 바꾸기" title="위치 바꾸기"><svg><use href="#i-dock"/></svg></summary>
+      <div class="pop"><button data-dock="top">위쪽에 두기</button><button data-dock="bottom">아래쪽에 두기</button><button data-dock="right" id="dockRight">오른쪽에 두기</button></div></details>
+    <button class="icon" id="dailyToggle" aria-expanded="true" aria-controls="dailyBody" aria-label="일상 메모 접기" title="접기·펼치기"><svg><use href="#i-down"/></svg></button>
+  </div>
+  <div class="dbody" id="dailyBody">
+    <div class="rout">
+      <div id="gcalList"></div>
+      <div id="routines"></div>
+      <p class="gnote" id="leftNote" hidden></p>
+      <form id="routineForm"><input id="routineText" placeholder="루틴 추가 (예: 단어 20개)" aria-label="루틴" maxlength="200" required>
+        <select id="routineRep" aria-label="반복"></select><button class="ghost" aria-label="루틴 추가" title="루틴 추가"><svg><use href="#i-plus"/></svg></button></form>
+    </div>
+    <textarea id="dailyMemo" placeholder="수업과 상관없는 메모를 자유롭게 적으세요." aria-label="일상 메모 내용" maxlength="50000" spellcheck="false"></textarea>
+  </div>
+</section>
+</div>
+<div id="dockHint" hidden></div>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <header><h2 id="setTitle">과목·설정</h2><button class="icon" data-close aria-label="닫기"><svg><use href="#i-x"/></svg></button></header>
+  <div class="body">
+    <h3>과목과 시간표</h3>
+    <p class="hint">수업 시간을 넣어 두면 그 시간에 만든 노트가 자동으로 그 과목에 들어갑니다.</p>
+    <div id="subjects"></div>
+    <button id="addSubject" class="ghost">과목 추가</button>
+    <h3>화면</h3>
+    <label class="row">밝기<select id="theme"><option value="auto">기기 설정 따름</option><option value="light">밝게</option><option value="dark">어둡게</option></select></label>
+    <div class="row">배경색<div class="colors" id="bgColors"></div></div>
+    <label class="row">글자 크기<select id="size"><option value="s">작게</option><option value="m">보통</option><option value="l">크게</option></select></label>
+    <h3>표시 버튼 이름</h3>
+    <p class="hint">네 글자까지 쓸 수 있습니다. 이미 표시한 줄의 이름도 함께 바뀝니다.</p>
+    <form id="markForm"><div class="mnames" id="markNames"></div><p class="error" id="markErr" role="alert"></p>
+      <div class="two"><button class="ghost">이름 저장</button><button type="button" class="ghost" id="markReset">처음 이름으로</button></div></form>
+    <h3>AI 세 줄 요약</h3>
+    <p class="hint" id="aiState"></p>
+    <details class="more"><summary>Gemini 연결하기 (선택, 만 18세 이상)</summary>
+      <p class="hint">Google AI Studio에서 받은 API 키를 넣으면 내장 AI 대신 Gemini로 요약합니다. 요약할 때 그 노트의 글이 Google로 전송되며, 무료 키는 Google이 제품 개선에 쓰고 사람이 검토할 수 있습니다. 개인정보나 환자 정보가 있는 노트에는 쓰지 마세요.</p>
+      <label class="agree"><input type="checkbox" id="aiAgree">만 18세 이상이며 위 내용을 확인했습니다</label>
+      <div class="two"><input type="password" id="aiKey" placeholder="API 키" aria-label="Gemini API 키" autocomplete="off" maxlength="200"><button class="ghost" id="aiSave">연결</button><button class="ghost danger" id="aiClear" hidden>연결 해제</button></div>
+    </details>
+    <h3>백업</h3>
+    <p class="hint">노트와 루틴은 이 컴퓨터의 크롬에만 저장됩니다. 확장프로그램을 지우면 노트도 사라지니 학기 중에는 가끔 백업하세요.</p>
+    <div class="two"><button id="backup" class="ghost">백업 파일 저장</button><button id="restore" class="ghost">백업 불러오기</button></div>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    <p class="maker">수업 메모장 <span id="ver"></span><br>만든이 MS.MO</p>
+  </div>
+</dialog>
+
+<dialog id="subjectDlg" aria-labelledby="subTitle">
+  <form method="dialog" id="subjectForm">
+    <header><h2 id="subTitle">과목</h2><button type="button" class="icon" data-close aria-label="닫기"><svg><use href="#i-x"/></svg></button></header>
+    <div class="body">
+      <label class="col">과목 이름<input id="subName" maxlength="40" required placeholder="예: 생물학"></label>
+      <div class="col">색<div id="subColors" class="colors"></div></div>
+      <div class="col">수업 시간<div id="subSlots"></div><button type="button" id="addSlot" class="ghost">시간 추가</button></div>
+      <p id="subError" class="error" role="alert"></p>
+    </div>
+    <footer><button type="button" id="delSubject" class="danger">과목 삭제</button><button class="primary" type="submit">저장</button></footer>
+  </form>
+</dialog>
+<dialog id="aiDlg" aria-labelledby="aiTitle">
+  <header><h2 id="aiTitle">AI 세 줄 요약</h2><button class="icon" data-close aria-label="닫기"><svg><use href="#i-x"/></svg></button></header>
+  <div class="body"><p id="aiMsg"></p><progress id="aiProg" max="100" hidden></progress><p class="error" id="aiErr" role="alert"></p>
+    <div class="stack"><button class="primary" id="aiPrepare">내장 AI 준비하기</button><button class="ghost" id="aiPick">AI 없이 밑줄 우선으로 정리하기</button><button class="ghost" id="aiSetup">Gemini 연결하기</button></div></div>
+</dialog>
+<dialog id="gcalDlg" aria-labelledby="gcalTitle">
+  <header><h2 id="gcalTitle">구글 캘린더 연동</h2><button class="icon" data-close aria-label="닫기"><svg><use href="#i-x"/></svg></button></header>
+  <div class="body">
+    <div id="gcalOff">
+      <p class="hint">내 구글 일정을 일상 메모에서 봅니다. 컴퓨터의 구글 캘린더에서 주소를 한 번만 복사해 넣으면 됩니다.</p>
+      <ol class="guide"><li><button type="button" class="ghost" id="gcalSite">구글 캘린더 설정 열기</button></li><li>왼쪽 <b>내 캘린더의 설정</b>에서 내 이름을 누릅니다.</li><li>맨 아래 <b>캘린더 통합</b>에서 <b>iCal 형식의 비공개 주소</b>를 복사합니다.</li><li>아래에 붙여넣고 연결을 누릅니다.</li></ol>
+      <form id="gcalForm"><label class="col">비공개 주소<input type="password" id="gcalUrl" autocomplete="off" maxlength="500" placeholder="https://calendar.google.com/calendar/ical/"></label>
+        <p class="error" id="gcalErr" role="alert"></p><button class="primary" id="gcalSave">연결</button></form>
+      <p class="hint" style="margin-top:12px">이 주소를 아는 사람은 내 일정을 모두 볼 수 있습니다. 이 컴퓨터에만 저장되니 공용 컴퓨터에서는 연결하지 마세요.</p>
+    </div>
+    <div id="gcalOn">
+      <p id="gcalState"></p>
+      <label class="row">보여 줄 기간<select id="gcalDays"><option value="1">오늘</option><option value="3">3일</option><option value="7">7일</option></select></label>
+      <p class="hint">구글에서 바꾼 일정은 메모장을 볼 때 10분마다 다시 읽습니다. 루틴을 구글에 넣으려면 루틴 옆의 달력 아이콘을 누르고 열린 화면에서 저장하세요.</p>
+      <div class="two"><button class="ghost" id="gcalNow">지금 새로고침</button><button class="ghost danger" id="gcalCut">연결 해제</button></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="ulDlg" aria-labelledby="ulTitle">
+  <header><h2 id="ulTitle">몇 개까지 넣을까요?</h2><button class="icon" data-close aria-label="닫기"><svg><use href="#i-x"/></svg></button></header>
+  <div class="body"><p id="ulMsg" class="hint"></p>
+    <div class="stack"><button class="primary" data-n="3">3개만</button><button class="ghost" data-n="5">5개까지</button><button class="ghost" data-n="0" id="ulAll"></button></div></div>
+</dialog>
+<dialog id="viewer" aria-label="이미지 크게 보기">
+  <div class="vbar"><button class="icon" id="zoomOut" aria-label="축소" title="축소"><svg><use href="#i-minus"/></svg></button><span id="zoomPct"></span><button class="icon" id="zoomIn" aria-label="확대" title="확대"><svg><use href="#i-plus"/></svg></button><button id="zoomFit">맞춤</button><select id="imgSize" aria-label="노트에서 보이는 크기" title="노트에서 보이는 크기"><option value="">노트 크기</option><option>25%</option><option>50%</option><option>75%</option><option>100%</option></select><button id="imgDel" class="danger">삭제</button><button class="icon" data-close aria-label="닫기" title="닫기"><svg><use href="#i-x"/></svg></button></div>
+  <div class="vstage" id="stage"><img id="big" alt="확대한 이미지" draggable="false"></div>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+</body>
+</html>
